@@ -70,8 +70,19 @@ export async function aceitar(id, ong) {
 // CONFIRMAR A COLETA DE UMA DOAÇÃO
 // ==================================================
 
+// IDs da tabela são inteiros positivos de 32 bits (PostgreSQL INTEGER).
+// Validar antes da consulta evita devolver mensagens internas do driver.
+function idValido(id) {
+  const texto = String(id);
+  return /^\d+$/.test(texto) &&
+    Number(texto) >= 1 && Number(texto) <= 2147483647;
+}
+
 export async function coletar(id, ong) {
   const ongNormalizada = normalizarOng(ong);
+  if (!idValido(id)) {
+    throw new Error('Doação não encontrada.');
+  }
 
   // Busca a doação pelo ID
   const doacao = await repo.buscarPorId(id);
@@ -109,6 +120,9 @@ export async function coletar(id, ong) {
 
 export async function cancelarReserva(id, ong) {
   const ongNormalizada = normalizarOng(ong);
+  if (!idValido(id)) {
+    throw new Error('Reserva não encontrada, expirada ou não pertence à ONG informada.');
+  }
 
   // A validação de status, titularidade, prazo e validade é feita
   // numa única atualização condicional, evitando corrida entre requisições.
