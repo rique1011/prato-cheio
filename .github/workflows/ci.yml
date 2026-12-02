@@ -2,7 +2,7 @@ name: CI - testes com PostgreSQL
 
 on:
   push:
-    branches: [main, atividade-3, entrega-n3]
+    branches: [main, atividade-3, entrega-n3, 'n3/**']
   pull_request:
     branches: [main, atividade-3, entrega-n3]
   workflow_dispatch:

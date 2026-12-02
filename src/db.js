@@ -5,6 +5,7 @@
 //            A interface (`query` devolvendo `{ rows }`) foi mantida, então a
 //            troca ficou contida aqui e nas consultas de repositorio.js.
 import pg from 'pg';
+import { bancoDescartavel } from './config-teste.js';
 
 // Por padrão o `pg` converte DATE em objeto Date do JavaScript, que vira
 // "2099-12-31T03:00:00.000Z" no JSON (fuso de Brasília). Mantemos como texto
@@ -54,7 +55,17 @@ export async function migrar() {
 
 /** Apaga todos os dados e reinicia os ids. Usado pelos testes. */
 export async function limparBanco() {
-  await query('TRUNCATE doacoes RESTART IDENTITY');
+  // Proteção adicional: confira o banco conectado, e não apenas o texto da URL.
+  const cliente = await conexao().connect();
+  try {
+    const { rows } = await cliente.query('SELECT current_database() AS nome');
+    if (!bancoDescartavel(rows[0]?.nome)) {
+      throw new Error('Limpeza recusada: o banco conectado não é um banco _teste.');
+    }
+    await cliente.query('TRUNCATE doacoes RESTART IDENTITY');
+  } finally {
+    cliente.release();
+  }
 }
 
 export async function encerrar() {
