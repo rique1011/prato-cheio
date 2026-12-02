@@ -1,3 +1,20 @@
+# Demonstração N3 — 3 minutos
+
+Antes do cronômetro: configure .env com bancos distintos (teste terminado em _teste), execute npm ci, npm run db:migrar, npm test e npm start. Abra http://localhost:3000 e [CI aprovado](https://github.com/rique1011/prato-cheio/actions/runs/46908749157). Use dados fictícios e validade futura.
+
+| Tempo | Integrante | Demonstração |
+|---|---|---|
+| 0:00–0:40 | GUILHERME PIETRO RUIZ COSTA | Publicar Arroz, 5 kg, validade futura; mostrar confirmação e aceitar como ONG A. Mostrar reservas e atualização das listas. |
+| 0:40–1:20 | Kauã Henrique Lucindo | Tentar cancelar com ONG B; mostrar erro e reserva preservada. Explicar exclusividade, duas horas e expiração sob demanda; mostrar teste I3. |
+| 1:20–2:05 | Henrique Cordeiro de Oliveira | Cancelar com ONG A, aceitar novamente com ONG B e confirmar coleta. Explicar estados, normalização e validação de IDs; mostrar ausência de login real. |
+| 2:05–3:00 | Nicholas Scoz dos Santos | Mostrar PostgreSQL 17, migração, 82 testes aprovados e CI; histórico dos PRs e main após merge final. Explicar banco separado, validade por data e ausência de agendador. |
+
+Total: 180 segundos. Ensaiar antes; o roteiro não comprova uma execução visual já realizada. Se houver falha na demo, mostrá-la e apresentar evidências de testes HTTP, sem fingir execução bem-sucedida.
+
+---
+
+## Guia histórico da N2
+
 # Guia de Execução e Demonstração — Prato Cheio
 
 ## 1. Objetivo

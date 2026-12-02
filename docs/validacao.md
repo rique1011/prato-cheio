@@ -1,3 +1,57 @@
+# Validação da N3 — Prato Cheio
+
+02/12/2026 — Engenharia de Software. Responsável: Henrique Cordeiro de Oliveira.
+
+Versão examinada: [c5bb198](https://github.com/rique1011/prato-cheio/commit/c5bb1980ad4656590011a21fac1d0877c5daf145). [CI combinado](https://github.com/rique1011/prato-cheio/actions/runs/46908749157): 82/82 testes, 7 arquivos, PostgreSQL 17, instalação, migração e smoke check aprovados. CI da main ainda depende da integração final.
+
+## Critérios originais da Unidade 1
+
+Fonte: BDDs de [analise.md](analise.md).
+
+| Critério | Classificação | Evidência e lacuna |
+|---|---|---|
+| H1 — cadastrar tipo, quantidade e validade futura; gravar como disponível; retornar 201 e confirmação visual | Atende parcialmente | I1 comprova HTTP 201, disponibilidade e persistência; I4 comprova 400 sem gravação para entradas inválidas. A mensagem visual existe no HTML, mas não foi exercitada em navegador nesta verificação. |
+| H2 — listar apenas doações disponíveis não vencidas, excluindo aceitas | Atende | I5 compara exatamente os IDs retornados pelas duas listas; exclui vencidas, aceitas e coletadas da lista disponível. Validade é DATE, sem hora. |
+| H3 — aceitar exclusivamente e vincular ONG | Atende ao BDD funcional | I2 e I3 e teste concorrente em doacoes.test.js: um 200 e um 400, vínculo vencedor persistido; estado físico aceita equivale a reservada. Não há autenticação real e a API preserva fallback 'ONG' quando o nome está ausente/nulo. |
+
+Não foram medidas as metas de preenchimento em menos de 15 segundos ou impacto do piloto. Notificações, autenticação, validade por hora e teste de carga não foram demonstrados.
+
+## Cenários de integração
+
+[Arquivo de testes HTTP reais](https://github.com/rique1011/prato-cheio/blob/c5bb1980ad4656590011a21fac1d0877c5daf145/tests/integracao-n3.test.js). Todos os resultados abaixo foram comprovados pelo [CI](https://github.com/rique1011/prato-cheio/actions/runs/46908749157), usando Express e PostgreSQL sem mock do banco.
+
+| Cenário | Esperado | Obtido |
+|---|---|---|
+| I1 publicar, listar, aceitar e coletar | 201, 200, retirada das listas, coletada persistida com horário, repetição 400 | Aprovado |
+| I2 ONG incorreta e cancelamento | Aceite duplicado, coleta e cancelamento pela ONG errada: 400 e reserva preservada; cancelamento correto 200, limpa vínculo, permite novo aceite e coleta | Aprovado |
+| I3 expiração e concorrência | Coleta tardia 400, reserva de alimento válido volta à lista, novo aceite concorrente: um 200 e um 400 | Aprovado |
+| I4 campos e datas inválidos | 400, sem inserir linhas | Aprovado |
+| I5 filtros | Apenas disponíveis válidas e reservas ativas nas listas correspondentes | Aprovado |
+| I6 HTML e script | HTTP 200, ações presentes e sintaxe JS válida | Aprovado; não é teste visual |
+
+## Regressões individuais
+
+| Arquivo | Aprovados |
+|---|---:|
+| doacoes.test.js | 34 |
+| cancelamento-criterios.test.js | 11 |
+| refatoracoes.test.js | 7 |
+| integracao-n3.test.js | 6 |
+| n3-reservas.test.js | 2 |
+| n3-henrique.test.js | 9 |
+| n3-nicholas-ci.test.js | 13 |
+| Total | 82 |
+
+[CI inicial de Henrique](https://github.com/rique1011/prato-cheio/actions/runs/46895430268): 64 aprovados e 5 falhas de IDs inválidos que expunham mensagens do driver. [Correção](https://github.com/rique1011/prato-cheio/actions/runs/46897969317): 69/69. O código valida IDs antes da consulta, preserva HTTP 400 e mensagens de domínio. [CI combinado](https://github.com/rique1011/prato-cheio/actions/runs/46908749157): 82/82. Os testes de Kauã comprovam concorrência coleta/cancelamento e coexistência de reservas; os de Nicholas protegem a configuração do banco descartável.
+
+A execução real ocorreu no GitHub Actions; terminal local sem acesso ao GitHub por DNS. A comparação de arquivos foi realizada pelo GitHub. Ensaio no navegador, revisão do PR #19 e CI pós-merge final ainda devem ser confirmados.
+
+---
+
+## Registro histórico N2 — preservado
+
+As contagens e limitações abaixo descrevem a N2, não a N3.
+
 # Validação dos Critérios de Aceite — N2
 
 **Projeto:** Prato Cheio
