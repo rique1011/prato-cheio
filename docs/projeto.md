@@ -330,3 +330,9 @@ dos dados e o controle de operações concorrentes.
 As funcionalidades foram integradas por Pull Requests
 revisados e possuem testes automatizados para os
 principais cenários de sucesso e falha.
+
+---
+
+## Atualização N3 (02/12/2026)
+
+Na N3 foram consolidados cancelamento de reserva ativa, lista de reservas, coleta e cancelamento pela interface, atualização das listas, validação de dados e IDs, integração HTTP real e proteção do banco descartável. A arquitetura Express → negócio → repositório → PostgreSQL permanece; ADR 0001 e ADR 0002 vigentes, ADR 0003 proposta futura. Coleta não é mais exclusiva da API. Cancelamento e expiração podem devolver uma reserva válida a disponível. Limitações: autenticação por nome não é real, validade por data, expiração sob demanda, sem métricas de piloto/carga e sem ensaio visual registrado nesta revisão. [Validação N3](validacao.md), [diagrama](diagramas/02-estados-final.md), [CI 82/82](https://github.com/rique1011/prato-cheio/actions/runs/46908749157). O texto anterior é o registro histórico N2.

@@ -27,6 +27,8 @@ stateDiagram-v2
 
     Aceita --> Disponivel: Verificação sob demanda, reserva de 2h expirada e alimento válido
 
+    Aceita --> Disponivel: Cancelamento pela ONG responsável, reserva ativa e alimento válido
+
     Coletada --> [*]: Ciclo de retirada concluído
 
     note right of Aceita
@@ -97,3 +99,7 @@ O diagrama final foi revisado com base na implementação real.
 
 Ele representa o ciclo de vida das doações e as condições
 necessárias para aceitar, liberar reservas e confirmar coletas.
+
+## Atualização N3
+
+Cancelamento pela ONG responsável devolve uma reserva ativa e válida a disponível e limpa ong/aceita_em. Coleta e cancelamento concorrentes não podem ambos vencer. A explicação histórica de expiração acima não exclui a transição adicional por cancelamento. As duas listagens acionam expiração sob demanda. Não existe estado vencida no banco. [CI](https://github.com/rique1011/prato-cheio/actions/runs/46908749157).
