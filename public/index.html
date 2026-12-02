@@ -179,15 +179,33 @@
 
     <section aria-labelledby="titulo-lista">
       <h2 id="titulo-lista">Doações disponíveis</h2>
+
+      <button id="botao-atualizar" class="secundario" type="button">
+        Atualizar listas
+      </button>
+
+      <p
+        id="estado-carregamento"
+        class="vazio"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></p>
+
       <ul id="lista" aria-live="polite"></ul>
     </section>
 
     <section aria-labelledby="titulo-reservas">
       <h2 id="titulo-reservas">Reservas ativas</h2>
-      <p>Confirme a coleta ou cancele a reserva informando a ONG responsável.</p>
+      <p>
+        Confirme a coleta ou cancele a reserva informando a ONG responsável.
+      </p>
       <ul id="reservas" aria-live="polite"></ul>
     </section>
-    <p class="descricao">Protótipo acadêmico: a identificação é pelo nome da ONG, sem login. Reservas expiram após duas horas e são verificadas ao atualizar as listas.</p>
+    <p class="descricao">
+      Protótipo acadêmico: a identificação é pelo nome da ONG, sem login.
+      Reservas expiram após duas horas e são verificadas ao atualizar as listas.
+    </p>
 
     <script>
       const formulario = document.getElementById("form-publicar");
@@ -195,6 +213,10 @@
       const reservas = document.getElementById("reservas");
       const mensagem = document.getElementById("mensagem");
       const botaoPublicar = document.getElementById("botao-publicar");
+      const botaoAtualizar = document.getElementById("botao-atualizar");
+      const estadoCarregamento = document.getElementById("estado-carregamento");
+
+      let atualizandoListas = false;
 
       function mostrarMensagem(texto, tipo = "sucesso") {
         mensagem.textContent = texto;
@@ -240,7 +262,7 @@
             item.className = "vazio";
             item.textContent = "Nenhuma doação disponível no momento.";
             lista.appendChild(item);
-            return;
+            return true;
           }
 
           for (const doacao of doacoes) {
@@ -304,12 +326,15 @@
             item.append(titulo, quantidade, validade, campoOng, botaoAceitar);
             lista.appendChild(item);
           }
+
+          return true;
         } catch (erro) {
           const item = document.createElement("li");
           item.className = "vazio";
           item.textContent = "Não foi possível carregar as doações.";
           lista.appendChild(item);
           mostrarMensagem(erro.message, "erro");
+          return false;
         }
       }
 
@@ -322,7 +347,7 @@
             vazio.className = "vazio";
             vazio.textContent = "Nenhuma reserva ativa.";
             reservas.appendChild(vazio);
-            return;
+            return true;
           }
           for (const doacao of doacoes) {
             const item = document.createElement("li");
@@ -333,7 +358,10 @@
             detalhes.textContent = `Quantidade: ${doacao.quantidade} | ONG responsável: ${doacao.ong} | Validade: ${doacao.validade}`;
             const campo = document.createElement("input");
             campo.placeholder = "Nome da ONG responsável";
-            campo.setAttribute("aria-label", `ONG responsável pela reserva de ${doacao.tipo}`);
+            campo.setAttribute(
+              "aria-label",
+              `ONG responsável pela reserva de ${doacao.tipo}`,
+            );
             campo.maxLength = 100;
             const coletar = document.createElement("button");
             coletar.type = "button";
@@ -365,24 +393,71 @@
                 coletar.disabled = cancelar.disabled = false;
               }
             }
-            coletar.addEventListener("click", () => executar("coletar", "Coleta confirmada com sucesso!"));
-            cancelar.addEventListener("click", () => executar("cancelar", "Reserva cancelada. Doação disponível novamente."));
+            coletar.addEventListener("click", () =>
+              executar("coletar", "Coleta confirmada com sucesso!"),
+            );
+            cancelar.addEventListener("click", () =>
+              executar(
+                "cancelar",
+                "Reserva cancelada. Doação disponível novamente.",
+              ),
+            );
             item.append(titulo, detalhes, campo, coletar, cancelar);
             reservas.appendChild(item);
           }
+
+          return true;
         } catch (erro) {
           const item = document.createElement("li");
           item.textContent = "Não foi possível carregar as reservas.";
           reservas.appendChild(item);
           mostrarMensagem(erro.message, "erro");
+          return false;
         }
       }
 
       // Sequencial para que a expiração sob demanda reflita nas duas listas.
       async function carregar() {
-        await carregarReservas();
-        await carregarDisponiveis();
+        const reservasOk = await carregarReservas();
+        const doacoesOk = await carregarDisponiveis();
+
+        return reservasOk && doacoesOk;
       }
+
+      async function atualizarListas() {
+        if (atualizandoListas) return;
+
+        atualizandoListas = true;
+
+        botaoAtualizar.disabled = true;
+        botaoAtualizar.textContent = "Atualizando...";
+
+        estadoCarregamento.hidden = false;
+        estadoCarregamento.textContent = "Carregando informações...";
+
+        try {
+          const sucesso = await carregar();
+
+          if (sucesso) {
+            estadoCarregamento.textContent = "Listas atualizadas com sucesso!";
+          } else {
+            estadoCarregamento.textContent =
+              "Não foi possível atualizar todas as listas.";
+          }
+        } catch (erro) {
+          mostrarMensagem("Não foi possível atualizar as listas.", "erro");
+
+          estadoCarregamento.textContent =
+            "Ocorreu um erro durante a atualização.";
+        } finally {
+          atualizandoListas = false;
+
+          botaoAtualizar.disabled = false;
+          botaoAtualizar.textContent = "Atualizar listas";
+        }
+      }
+
+      botaoAtualizar.addEventListener("click", atualizarListas);
 
       formulario.addEventListener("submit", async (evento) => {
         evento.preventDefault();
@@ -423,7 +498,7 @@
 
       document.getElementById("validade").min = dataLocalHoje();
 
-      carregar();
+      atualizarListas();
     </script>
   </body>
 </html>
