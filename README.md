@@ -1,53 +1,58 @@
-## Como rodar
+# Prato Cheio — Engenharia de Software
 
-Requisitos: **Node.js 22.13+** e **PostgreSQL** (testado com a versão 18).
+Aplicação acadêmica que conecta doadores de alimentos a ONGs. Permite publicar doações, consultar alimentos disponíveis, reservar com aceite exclusivo, confirmar coleta, cancelar reservas e liberar reservas expiradas sob demanda.
 
-### Preparar o banco (uma vez por máquina)
-Depois de instalar o PostgreSQL, crie o usuário e os dois bancos (troque a senha):
+## Equipe
 
-```bash
-psql -U postgres
-```
+- Henrique Cordeiro de Oliveira
+- Kauã Henrique Lucindo
+- GUILHERME PIETRO RUIZ COSTA
+- Nicholas Scoz dos Santos
+
+## Entrega N3 — 02/12/2026
+
+- [Validação dos critérios de aceite da Unidade 1 e resultados de integração](docs/validacao.md)
+- [Roteiro de apresentação de 3 minutos](docs/demo.md)
+- [Pesquisa de integração, contribuições e evidências](docs/integracao-n3.md)
+- [Retrospectiva N3](docs/retrospectivas/3.md)
+- [Projeto e histórico N2/N3](docs/projeto.md)
+- [Diagrama de estados atualizado](docs/diagramas/02-estados-final.md)
+- [GitHub Actions: 82 testes aprovados na versão combinada documentada](https://github.com/rique1011/prato-cheio/actions/runs/46912703205)
+
+A integração segue branches individuais → entrega-n3 → main por Pull Requests com merge normal. O resultado do CI da main deve ser conferido após a integração definitiva em [Actions](https://github.com/rique1011/prato-cheio/actions).
+
+## Como executar
+
+Requisitos: **Node.js 22.13+ e PostgreSQL** (17 no CI).
+
+Crie dois bancos separados e exclusivos para este projeto. Exemplo no psql, como administrador (substitua a senha de exemplo):
+
 ```sql
 CREATE ROLE pratocheio WITH LOGIN PASSWORD 'sua_senha';
-CREATE DATABASE pratocheio       OWNER pratocheio;  -- desenvolvimento
-CREATE DATABASE pratocheio_teste OWNER pratocheio;  -- testes (é apagado a cada teste)
-\q
+CREATE DATABASE pratocheio OWNER pratocheio;
+CREATE DATABASE pratocheio_teste OWNER pratocheio;
 ```
 
-Copie `.env.example` para `.env` e coloque a sua senha nas duas URLs. O `.env` **não vai para o Git**.
+Copie o arquivo `.env.example` para `.env` e configure as URLs (PowerShell: `Copy-Item .env.example .env`). Não publique credenciais. O nome do banco de testes deve terminar em `_teste` e ser diferente do banco de desenvolvimento. **Os testes apagam registros do banco de testes. Não use um banco que contenha dados importantes.**
 
 ```bash
-cp .env.example .env          # no PowerShell: Copy-Item .env.example .env
-```
-
-### Comandos
-
-```bash
-# 1. Instalar as dependências do projeto
-npm install
-
-# 2. Rodar os testes automatizados (usam o banco pratocheio_teste)
+npm ci
+npm run db:migrar
 npm test
-
-# 3. Executar o servidor em http://localhost:3000 (usa o banco pratocheio)
 npm start
 ```
 
-A decisão de migrar do SQLite para o PostgreSQL está em [docs/adr/0001-migracao-para-postgresql.md](docs/adr/0001-migracao-para-postgresql.md).
+Abra http://localhost:3000 e http://localhost:3000/api/saude. Use validade futura e nomes fictícios para demonstrar cadastro, aceite, coleta e cancelamento.
 
-## Integração contínua (CI)
+## Integração contínua
 
-O workflow [CI — testes com PostgreSQL](.github/workflows/ci.yml) executa automaticamente em pushes e Pull Requests destinados à branch `atividade-3`.
+O [workflow](.github/workflows/ci.yml) executa em pushes para main, atividade-3, entrega-n3 e n3/**, e em PRs para as três primeiras branches. Utiliza PostgreSQL 17 descartável, npm ci, migração, testes e smoke check HTTP. A execução automatizada não substitui o ensaio visual no navegador. Veja a [documentação de infraestrutura](docs/n3/nicholas-ci.md).
 
-- Node.js 22, `npm ci`, migração do schema e `npm test`.
-- PostgreSQL 17 iniciado como serviço temporário no GitHub Actions.
-- Banco de desenvolvimento e banco de testes separados; o banco de testes é descartável.
-- Nenhuma senha real ou arquivo `.env` é publicado: a senha do serviço é exclusiva da execução de CI.
+## Limitações
 
-Para preparar o schema localmente, execute `npm run db:migrar` antes de `npm start`. Os testes criam o schema no banco isolado de testes.
+Não há autenticação real de ONGs: o nome identifica a reserva, sem comprovar identidade, e o aceite sem nome mantém o fallback 'ONG'. A validade é uma data sem hora; a expiração após duas horas é verificada sob demanda. Não foram demonstradas métricas do piloto, carga ou expansão com Redis. A confirmação visual deve ser conferida no ensaio.
 
-## Definition of Done (DoD) — acordo da equipe / Atividade 3
+## Definition of Done (DoD)
 
 Uma história só está **pronta** quando todos os itens abaixo forem atendidos:
 
@@ -62,4 +67,4 @@ Uma história só está **pronta** quando todos os itens abaixo forem atendidos:
 - [ ] Funcionalidade demonstrável, com evidência dos critérios de aceite.
 - [ ] PR integrado à branch da atividade após aprovação e CI verde.
 
-A história priorizada e as evidências da Atividade 3 estão em [docs/atividade-3.md](docs/atividade-3.md). A migração de SQLite para PostgreSQL **já foi realizada na N2** e permanece registrada no [ADR 0001](docs/adr/0001-migracao-para-postgresql.md); nesta atividade, o foco é tornar sua execução verificável em CI.
+Histórico: [Atividade 3](docs/atividade-3.md), [ADR PostgreSQL](docs/adr/0001-migracao-para-postgresql.md), [ADRs](docs/adr), [Retrospectiva N2](docs/retrospectivas/2.md).
